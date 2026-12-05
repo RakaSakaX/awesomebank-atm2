@@ -11,7 +11,9 @@ const BILLS = 7;
 // A/B test (Exercise #3): the PostHog flag `transfer-api-version` puts each user in `control`
 // (api.js) or `test` (api.v2.js). Anything else, including a flag that can't load, uses v1.
 async function chooseApi(userId) {
-  return (await getFeatureFlagFor(userId, 'transfer-api-version')) === 'test' ? apiV2 : apiV1;
+  // TODO: use getFeatureFlagFor() method passing in userId and using feature flag called
+  // 'transfer-api-version' to specify apiV1 or apiV2
+  return apiV1
 }
 
 // Calls the transfer API and reports how long it took to PostHog (transfer_response),
@@ -23,20 +25,12 @@ export async function timedTransfer(amount, payee, from) {
   const userId = from?.id ?? getUserId();
   const { api, API_VERSION } = await chooseApi(userId); // before the timer starts
   const start = performance.now();
-  const report = (success, error) =>
-    track(
-      'transfer_response',
-      {
-        user_id: userId,
-        to_user_id: payee.id,
-        amount,
-        duration_ms: Math.round(performance.now() - start),
-        success,
-        api_version: API_VERSION,
-        ...(error ? { error } : {}),
-      },
-      { userId }
-    );
+  const report = (success, error) => {
+    // TODO: send a 'transfer_response' event with track() to measure speed.
+    // Properties: user_id, to_user_id, amount, duration_ms, success, api_version (+ error when it failed).
+    // duration_ms = how long since `start`. Pass { userId } as track's third argument so the
+    // event is sent as the sender (the admin page's SEND LOAD AS ALL USERS needs this).
+  };
   try {
     const result = await api.transfer(amount, payee.id, userId);
     report(true);
