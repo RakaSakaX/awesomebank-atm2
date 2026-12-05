@@ -44,7 +44,7 @@ $1,000). The person icon in the top left switches users.
 ```bash
 cp .env.example .env.local
 ```
-* Edit .env.local and add the POSTHOG_PERSONAL_API_KEY that will be and sent to you
+* **Important** Edit .env.local and add the POSTHOG_PERSONAL_API_KEY that will be and sent to you. This is needed for charts to work
 ```bash
 code .env.local
 ```
@@ -61,7 +61,7 @@ PostHog that says which user clicked.
 Open Claude in the project folder and give it a prompt like this:
 
 ```bash
-Update home.jsx to add a PostHog track event named 'check_balance_clicked' and include the current user's id. Use analytics.js helper function.
+In client/src/screens/Home.jsx, implement the TODO: when CHECK BALANCE is clicked, send a 'check_balance_clicked' event with track() from analytics.js, with the current user's id as user_id, then open the balance screen.
 ```
 
 ### Step 2: Generate some events
@@ -72,7 +72,7 @@ Update home.jsx to add a PostHog track event named 'check_balance_clicked' and i
 
 Note which users you clicked as. You'll look for them next.
 
-### Step 4: Validate the events
+### Step 3: Validate the events
 Click the small **admin** link in the bottom right of the ATM (or
 open http://localhost:5173/admin). It charts `check_balance_clicked` per minute for the last 15 minutes, for the user currently selected on the ATM. Use **↻ Refresh** to update it right away.
 
@@ -86,7 +86,7 @@ long the transfer took, whether it worked, and who sent how much to whom.
 
 Give Claude a prompt like this:
 ```bash
-In `Processing.jsx`, update the exported `timedTransfer` function to measure how long the transfer API call takes and send it to PostHog using a transfer_response event using analytics.js helper functions. Include user_id, to_user_id, amount, duration_ms, success and error as metadata to include in this event. Keep `timedTransfer` exported.
+In client/src/screens/Processing.jsx, implement the TODO in timedTransfer's report(): send a 'transfer_response' event with track() including user_id, to_user_id, amount, duration_ms (time since start), success, api_version and error, passing { userId } as the third argument.
 ```
 
 ### Step 2: Generate some transfers
@@ -104,19 +104,20 @@ events yet.
 
 ## Exercise #3: A/B test a new transfer API
 
-**Goal:** roll out a second version of the API client to half of the users, and measure whether it makes transfers faster or slower. `client/src/api.v2.js` is already written for you. It's a drop-in replacement for `api.js`
+**Goal:** roll out a second version of the API client to half of the users, and measure whether it makes transfers faster or slower. `client/src/api.v2.js` is already written for you. It's a drop-in replacement for `api.js`.
 
 ### Step 1: Ask Claude to set up the experiment
 
 Give Claude a prompt like this:
 ```bash
-Set up an A/B test experiment for the transfer API. `client/src/api.v2.js` as a drop-in replacement for `client/src/api.js`. In `Processing.jsx`, update the code to getFeatureFlags for the API based on userId and select between v1 API and V2 API.
+In client/src/screens/Processing.jsx, implement the TODO in chooseApi(): call getFeatureFlagFor(userId, 'transfer-api-version') and return apiV2 when it's 'test', otherwise apiV1.
+```
 
 ### Step 2: Generate transfers from all users
 On the admin page, click on **SEND LOAD AS ALL USERS (60 SEC)** to simulate the traffic
 
 ### Step 3: Compare the versions
-Compare traffic on teh A/B test admin metrics to see if the experiment was successful or not
+Compare traffic on the A/B test admin metrics to see if the experiment was successful or not
 
 If you're using the PostHog connector, you can also ask:
 ```bash
